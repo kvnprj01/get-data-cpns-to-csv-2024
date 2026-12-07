@@ -52,7 +52,7 @@ Semua opsi tersebut juga dapat diatur melalui environment variable
 - Ditambahkan timeout, retry backoff, validasi respons, dan pesan error.
 - Beberapa kode pendidikan dapat diproses dalam satu eksekusi.
 - Data duplikat disaring berdasarkan ID formasi.
-- CSV memakai `utf-8-sig` dan `newline="") agar aman dibuka di Excel.
+- CSV memakai `utf-8-sig` dan `newline=""` agar aman dibuka di Excel.
 - Nama file dapat ditentukan sendiri dan kolom ID/tahun/jenis pengadaan ikut
   disimpan.
 
