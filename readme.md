@@ -1,68 +1,60 @@
-# Data Scraper for SSCASN
+# Data Scraper Formasi SSCASN
 
-This Python script scrapes job vacancy data from the SSCASN website, saving the results in a CSV file. The script extracts specific details such as institution name, job formation, job title, work unit, number of vacancies, and salary range.
+Skrip ini mengekspor data formasi dari API publik SSCASN BKN ke CSV. Endpoint
+SSCASN menggunakan versi tahun seleksi, sehingga tahun dapat diganti tanpa
+mengubah kode.
 
-## Requirements
+## Persyaratan
 
-To run this script, you'll need:
+- Python 3.9 atau lebih baru
+- Paket `requests`
 
-- Python 3.x
-- Required Python packages (install them using `pip` if necessary):
-  - `requests`
-  - `csv`
-  - `time`
-
-## Usage
-
-### 1. Clone the Repository
+Instalasi:
 
 ```bash
-git clone https://github.com/rfaturriza/get-data-cpns-to-csv-2024
-cd get-data-cpns-to-csv-2024
+python -m pip install requests
 ```
 
-### 2. Install Dependencies
+## Penggunaan
 
-Ensure you have Python 3.x installed. Then, install any required packages:
+Contoh untuk seleksi CPNS 2026:
 
 ```bash
-pip install requests
+python main.py --year 2026 --education-code 5191063
 ```
 
-### 3. Run the Script
-
-Execute the script by running the following command in your terminal:
+Jika ingin mengambil beberapa kode pendidikan, ulangi argumennya:
 
 ```bash
-python main.py
+python main.py --year 2026 \
+  --education-code 5191063 \
+  --education-code 5101017 \
+  --output formasi-cpns-2026.csv
 ```
 
-### 4. Output
+Argumen utama:
 
-The script will generate a CSV file named `data-{timestamp}.csv`, where `{timestamp}` is the current Unix timestamp. The CSV file will contain the following columns:
+- `--year`: tahun endpoint SSCASN; default tahun berjalan.
+- `--education-code`: kode pendidikan; dapat diulang. Default dipertahankan
+  dari versi lama (`5191063`).
+- `--procurement-code`: kode jenis pengadaan; default `2` (CPNS).
+- `--api-host`: host API, default `https://api-sscasn.bkn.go.id`.
+- `--output`: nama file CSV keluaran.
 
-- **Nama Instansi**: The name of the institution.
-- **Formasi**: The job formation name.
-- **Jabatan**: The job title.
-- **Unit Kerja**: The work unit.
-- **Jumlah Kebutuhan**: The number of vacancies.
-- **Gaji Min**: The minimum salary.
-- **Gaji Max**: The maximum salary.
-- **Link**: A link to more details about the job vacancy.
+Semua opsi tersebut juga dapat diatur melalui environment variable
+`SSCASN_YEAR`, `SSCASN_EDUCATION_CODES` (dipisahkan koma),
+`SSCASN_PROCUREMENT_CODE`, dan `SSCASN_API_HOST`.
 
-### 5. Customization
+## Perubahan dari versi 2024
 
-If you need to change the search parameters, you can modify the following variables in the script:
+- Tidak lagi mengunci endpoint ke tahun 2024.
+- Pagination berhenti berdasarkan jumlah data aktual dan metadata total.
+- Ditambahkan timeout, retry backoff, validasi respons, dan pesan error.
+- Beberapa kode pendidikan dapat diproses dalam satu eksekusi.
+- Data duplikat disaring berdasarkan ID formasi.
+- CSV memakai `utf-8-sig` dan `newline="") agar aman dibuka di Excel.
+- Nama file dapat ditentukan sendiri dan kolom ID/tahun/jenis pengadaan ikut
+  disimpan.
 
-- `kode_pendidikan`: The education code.
-- `kode_pengadaan`: The procurement code.
-
-You can also adjust the loop's range to specify the number of pages to scrape.
-
-### 6. Done
-
-After the script completes execution, you'll see a `Done` message in the terminal, indicating that the data has been successfully scraped and saved.
-
-## Contact
-
-For any questions or feedback, please contact rfaturriza.dev@gmail.com.
+API SSCASN dapat berubah atau membatasi akses sewaktu-waktu. Gunakan data
+secara wajar dan patuhi ketentuan penggunaan portal BKN.
