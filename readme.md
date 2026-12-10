@@ -1,15 +1,13 @@
 # Data Scraper Formasi SSCASN
 
-Skrip ini mengekspor data formasi dari API publik SSCASN BKN ke CSV. Endpoint
-SSCASN menggunakan versi tahun seleksi, sehingga tahun dapat diganti tanpa
-mengubah kode.
+Skrip ini mengekspor formasi dari API terbaru SSCASN BKN ke CSV. API saat ini
+mengambil daftar event dari `/portal/api/event`, kemudian mengambil data
+formasi event dari `/portal/api/spf/{event_id}`.
 
 ## Persyaratan
 
 - Python 3.9 atau lebih baru
 - Paket `requests`
-
-Instalasi:
 
 ```bash
 python -m pip install requests
@@ -17,44 +15,68 @@ python -m pip install requests
 
 ## Penggunaan
 
-Contoh untuk seleksi CPNS 2026:
+Ambil formasi CPNS dari event nasional pada tahun berjalan:
 
 ```bash
-python main.py --year 2026 --education-code 5191063
+python main.py --year 2026 --output formasi-cpns-2026.csv
 ```
 
-Jika ingin mengambil beberapa kode pendidikan, ulangi argumennya:
+Secara default, hanya `jenis_pengadaan=CPNS` yang ditulis. Untuk melihat
+event yang tersedia:
 
 ```bash
-python main.py --year 2026 \
-  --education-code 5191063 \
-  --education-code 5101017 \
+python main.py --list-events
+```
+
+Pilih event tertentu:
+
+```bash
+python main.py \
+  --event-id 01a1f6d0-b9de-7098-8ffc-ea929f5ad285 \
   --output formasi-cpns-2026.csv
 ```
 
-Argumen utama:
+Filter berdasarkan pendidikan atau lokasi:
 
-- `--year`: tahun endpoint SSCASN; default tahun berjalan.
-- `--education-code`: kode pendidikan; dapat diulang. Default dipertahankan
-  dari versi lama (`5191063`).
-- `--procurement-code`: kode jenis pengadaan; default `2` (CPNS).
-- `--api-host`: host API, default `https://api-sscasn.bkn.go.id`.
-- `--output`: nama file CSV keluaran.
+```bash
+python main.py \
+  --year 2026 \
+  --pendidikan "S-1 TEKNIK INFORMATIKA" \
+  --lokasi "Jawa Barat" \
+  --output formasi-ti-jabar-2026.csv
+```
 
-Semua opsi tersebut juga dapat diatur melalui environment variable
-`SSCASN_YEAR`, `SSCASN_EDUCATION_CODES` (dipisahkan koma),
-`SSCASN_PROCUREMENT_CODE`, dan `SSCASN_API_HOST`.
+Opsi utama:
 
-## Perubahan dari versi 2024
+- `--year`: tahun event yang dicari.
+- `--event-id`: ID event tertentu.
+- `--event-name`: nama event secara persis.
+- `--jenis-pengadaan`: default `CPNS`; gunakan string kosong untuk semua.
+- `--pendidikan`: filter nama pendidikan; dapat diulang.
+- `--lokasi`: filter teks pada lokasi formasi.
+- `--api-host`: default `https://api-rekrutmen.bkn.go.id/portal/api`.
+- `--output`: nama file CSV.
 
-- Tidak lagi mengunci endpoint ke tahun 2024.
-- Pagination berhenti berdasarkan jumlah data aktual dan metadata total.
-- Ditambahkan timeout, retry backoff, validasi respons, dan pesan error.
-- Beberapa kode pendidikan dapat diproses dalam satu eksekusi.
-- Data duplikat disaring berdasarkan ID formasi.
-- CSV memakai `utf-8-sig` dan `newline=""` agar aman dibuka di Excel.
-- Nama file dapat ditentukan sendiri dan kolom ID/tahun/jenis pengadaan ikut
-  disimpan.
+Environment variable yang didukung:
+
+- `SSCASN_YEAR`
+- `SSCASN_API_HOST`
+- `SSCASN_JENIS_PENGADAAN`
+
+## Format keluaran
+
+CSV memakai encoding `utf-8-sig` agar mudah dibuka di Excel dan berisi:
+
+- event dan tahun seleksi;
+- ID formasi dan ID rekrutmen;
+- instansi, jenis formasi, jabatan, dan kode jabatan;
+- pendidikan dan lokasi formasi;
+- jumlah kebutuhan, batas usia, serta rentang penghasilan;
+- tautan detail formasi.
+
+API mengembalikan data dalam satu respons besar, sehingga kebutuhan memori
+bergantung pada jumlah formasi dalam event. Gunakan filter setelah mengambil
+event bila ingin keluaran yang lebih kecil.
 
 API SSCASN dapat berubah atau membatasi akses sewaktu-waktu. Gunakan data
 secara wajar dan patuhi ketentuan penggunaan portal BKN.
